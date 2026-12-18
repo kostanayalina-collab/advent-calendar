@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Christmas Advent Calendar</title>
-<meta name="claude:search" content="Interactive Christmas advent calendar for online English lessons with two topics to switch between: conditionals (zero, first, second, third) and general grammar. A student picks a topic and a group, opens the numbered window for the day, solves the task and reveals a cosy picture: cocoa, a knitted hat, socks or a gnome. Scandinavian hygge style with a starry navy sky, snowy waves, a waving gnome and a gingerbread tree cookie. Also called an advent calendar with doors or a Christmas countdown.">
+<meta name="claude:search" content="Interactive Christmas advent calendar for online English lessons with three topics to switch between: conditionals (zero, first, second, third), general grammar and tenses (past, present and future: simple, continuous and perfect). A student picks a topic and a group, opens the numbered window for the day, solves the task and reveals a cosy picture: cocoa, a knitted hat, socks or a gnome. Scandinavian hygge style with a starry navy sky, snowy waves, a waving gnome and a gingerbread tree cookie. Also called an advent calendar with doors or a Christmas countdown.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Fredoka:wght@500;600&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -41,7 +41,7 @@ h1 span{display:block;color:var(--peri)}
 .topic{margin:0 0 20px;font-size:16px;color:var(--peri2)}
 .groups{display:flex;flex-wrap:wrap;gap:12px}
 .topics{display:inline-flex;flex-wrap:wrap;gap:4px;margin:8px 0 6px;padding:5px;border-radius:99px;background:var(--board);box-shadow:inset 0 0 0 2px #ffffff1a}
-.tp{border:0;border-radius:99px;padding:6px 22px;background:none;color:var(--peri2);font:400 26px/1.15 var(--hand);transition:background .15s}
+.tp{border:0;border-radius:99px;padding:6px 18px;background:none;color:var(--peri2);font:400 26px/1.15 var(--hand);transition:background .15s}
 .tp:hover{background:#ffffff14}
 .tp[aria-pressed=true]{background:var(--terra);color:#3b2118}
 .group{flex:1 1 170px;max-width:230px;display:flex;flex-direction:column;align-items:center;padding:12px;border:0;border-radius:16px;
@@ -142,7 +142,7 @@ dialog.done form,dialog.done .msg{display:none}
    <p class="date" id="date">&nbsp;</p>
    <h1>Christmas Advent Calendar<span id="h1t">Conditionals</span></h1>
    <p class="count" id="count">&nbsp;</p>
-   <div class="topics" role="group" aria-label="Topic"><button class="tp" data-t="conditionals" aria-pressed="true">Conditionals</button><button class="tp" data-t="grammar" aria-pressed="false">Grammar</button></div>
+   <div class="topics" role="group" aria-label="Topic"><button class="tp" data-t="conditionals" aria-pressed="true">Conditionals</button><button class="tp" data-t="grammar" aria-pressed="false">Grammar</button><button class="tp" data-t="tenses" aria-pressed="false">Tenses</button></div>
    <p class="topic" id="topic">Zero, First, Second and Third Conditional</p>
    <div class="groups" role="group" aria-label="Group">
     <button class="group" id="g-little" data-g="little" aria-pressed="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg><b>Little Stars</b><span>words</span></button>
@@ -378,7 +378,80 @@ const RAW={
 };
 const LIST={};for(const g in RAW)LIST[g]=RAW[g].map(([t,q,hint,ans])=>({q,hint,ans,t}));
 /*END DATA*/
-return{KEY,TYPES,LIST,name:'Grammar',sub:'Tenses, to be, articles, comparatives, plurals, prepositions, modals and questions'}})()
+return{KEY,TYPES,LIST,name:'Grammar',sub:'Tenses, to be, articles, comparatives, plurals, prepositions, modals and questions'}})(),
+ tenses:(()=>{
+/*DATA*/
+const KEY='advent-tenses-2026';
+const TYPES=[
+ {name:'Present Simple',rule:'I / you / we / they + verb; he / she / it + verb-s'},
+ {name:'Present Continuous',rule:'am / is / are + verb-ing'},
+ {name:'Present Perfect',rule:'have / has + V3'},
+ {name:'Past Simple',rule:'verb-ed or the 2nd form; did + verb in questions and negatives'},
+ {name:'Past Continuous',rule:'was / were + verb-ing'},
+ {name:'Past Perfect',rule:'had + V3'},
+ {name:'Future Simple',rule:'will + verb'},
+ {name:'Future Continuous',rule:'will be + verb-ing'},
+ {name:'Future Perfect',rule:'will have + V3'}
+];
+const GAP='Put the verb in the right form';
+// [время, задание, подсказка, правильные ответы] — по одному на каждый день
+const RAW={
+ little:[
+  [0,'Santa ___ (live) at the North Pole.',GAP,['lives']],
+  [1,'Look! It ___ (snow).',GAP,['is snowing']],
+  [3,'We ___ (make) a snowman yesterday.',GAP,['made']],
+  [6,'I ___ (buy) a present for Mum tomorrow.',GAP,['will buy']],
+  [2,'She ___ (decorate) the tree. It looks great!',GAP,['has decorated']],
+  [4,'I ___ (sleep) when Santa came.',GAP,['was sleeping']],
+  [7,'This time tomorrow we ___ (open) presents.',GAP,['will be opening']],
+  [5,'When we came home, Dad ___ (cook) dinner. It was ready!',GAP,['had cooked']],
+  [8,'By Christmas, I ___ (finish) all my homework.',GAP,['will have finished']],
+  [0,'My cat ___ (not like) snow.',GAP,['does not like']],
+  [1,'The children ___ (sing) carols right now.',GAP,['are singing']],
+  [3,'Santa ___ (come) last night.',GAP,['came']],
+  [6,'It ___ (be) cold tomorrow.',GAP,['will be']],
+  [2,'We ___ (just / eat) all the cookies!',GAP,['have just eaten']],
+  [4,"They ___ (play) in the snow at 5 o'clock yesterday.",GAP,['were playing']],
+  [7,'At 8 pm tomorrow I ___ (watch) a Christmas film.',GAP,['will be watching']],
+  [0,'We ___ (go) skating every Sunday.',GAP,['go']],
+  [3,'I ___ (get) a puppy last Christmas.',GAP,['got']],
+  [5,'Santa ___ (leave) before the children woke up.',GAP,['had left']],
+  [8,'By New Year, we ___ (decorate) the whole house.',GAP,['will have decorated']],
+  [1,'Shh! The baby ___ (sleep).',GAP,['is sleeping']],
+  [2,'I ___ (never / see) a real reindeer.',GAP,['have never seen']],
+  [6,'I think Santa ___ (bring) me a bike.',GAP,['will bring']],
+  [4,'It ___ (snow) when we left the house.',GAP,['was snowing']]
+ ],
+ junior:[
+  [0,'Santa lives at the North Pole.','Make a question',['does santa live at the north pole']],
+  [1,'Я сейчас пеку печенье.','Translate into English',['i am baking cookies now','i am baking cookies','now i am baking cookies','i am baking biscuits now','i am baking biscuits','i am making cookies now','i am making cookies']],
+  [3,'We went to the cinema yesterday.','Make it negative',['we did not go to the cinema yesterday']],
+  [6,'Я позвоню тебе завтра.','Translate into English',['i will call you tomorrow','tomorrow i will call you','i will phone you tomorrow','i will ring you tomorrow']],
+  [2,'Я уже нарядила ёлку.','Translate into English',['i have already decorated the tree','i have already decorated the christmas tree','i have decorated the tree already','i have decorated the christmas tree already','i have already dressed the tree']],
+  [4,'I (read) a book when the phone rang.','Open the brackets',['i was reading a book when the phone rang']],
+  [7,'This time tomorrow we (fly) to Lapland.','Open the brackets',['this time tomorrow we will be flying to lapland']],
+  [5,'When I got to the shop, it (close).','Open the brackets',['when i got to the shop it had closed','when i got to the shop it had already closed']],
+  [8,'By 10 pm, Santa (visit) all the houses.','Open the brackets',['by 10 pm santa will have visited all the houses']],
+  [0,'She like hot chocolate.','Correct the mistake',['she likes hot chocolate']],
+  [1,'Look! They is building a snowman.','Correct the mistake',['look they are building a snowman']],
+  [3,'You saw Santa. (Did…?)','Make a question',['did you see santa']],
+  [6,'It will snow tomorrow.','Make it negative',['it will not snow tomorrow']],
+  [2,'She has opened her present.','Make a question',['has she opened her present']],
+  [4,'Мы смотрели фильм в 8 вечера.','Translate into English',['we were watching a film at 8 pm','we were watching a movie at 8 pm','we were watching a film at 8 in the evening','we were watching a movie at 8 in the evening','at 8 pm we were watching a film','at 8 pm we were watching a movie','we were watching a film at 8 o\'clock in the evening','we were watching a film at 8']],
+  [7,'Завтра в 5 я буду кататься на коньках.','Translate into English',['at 5 tomorrow i will be skating','tomorrow at 5 i will be skating','i will be skating at 5 tomorrow','i will be skating tomorrow at 5','tomorrow at 5 i will be ice skating','i will be ice skating at 5 tomorrow','at 5 tomorrow i will be ice skating']],
+  [0,'Я люблю зиму.','Translate into English',['i love winter','i like winter']],
+  [3,'Вчера шёл снег.','Translate into English',['it snowed yesterday','yesterday it snowed','it was snowing yesterday','yesterday it was snowing']],
+  [5,'Когда мы пришли, фильм уже начался.','Translate into English',['when we came the film had already started','when we arrived the film had already started','when we came the movie had already started','when we arrived the movie had already started','the film had already started when we came','the film had already started when we arrived','when we came the film had already begun','when we arrived the film had already begun']],
+  [8,'I will have finished the cake by 6.','Make it negative',['i will not have finished the cake by 6']],
+  [1,'You are wrapping presents.','Make a question',['are you wrapping presents']],
+  [2,'I have saw this film.','Correct the mistake',['i have seen this film']],
+  [6,'Я думаю, Санта принесёт мне подарок.','Translate into English',['i think santa will bring me a present','i think santa will bring me a gift']],
+  [4,'They was singing carols when Santa arrived.','Correct the mistake',['they were singing carols when santa arrived']]
+ ]
+};
+const LIST={};for(const g in RAW)LIST[g]=RAW[g].map(([t,q,hint,ans])=>({q,hint,ans,t}));
+/*END DATA*/
+return{KEY,TYPES,LIST,name:'Tenses',sub:'Past, Present and Future: Simple, Continuous and Perfect'}})()
 };
 let KEY,TYPES,LIST,topic='conditionals';
 const task=(g,d)=>LIST[g][d-1];
@@ -432,7 +505,7 @@ const canon=(s,d)=>s.toLowerCase().replace(/[’‘`]/g,"'")
  .replace(/\bwon't\b/g,'will not').replace(/\bcan't\b/g,'cannot').replace(/\bcan not\b/g,'cannot').replace(/n't\b/g,' not')
  .replace(/'ll\b/g,' will').replace(/'re\b/g,' are').replace(/'m\b/g,' am').replace(/'ve\b/g,' have')
  .replace(/\b(it|he|she|that|what|there)'s\b/g,'$1 is').replace(/'d\b/g,' '+d)
- .replace(/[.,!?;:"→…—-]/g,' ').replace(/\s+/g,' ').trim();
+ .replace(/(\d)\s*p\.?\s*m\b\.?/g,'$1 pm').replace(/[.,!?;:"→…—-]/g,' ').replace(/\s+/g,' ').trim();
 const isRight=(input,list)=>{const a=canon(input,'would'),b=canon(input,'had');return list.some(x=>{const c=canon(x,'would');return c===a||c===b})};
 const pretty=s=>s.replace(/\bi\b/g,'I').replace(/\b(santa|christmas|december|new year)\b/g,w=>w.replace(/\b./g,c=>c.toUpperCase())).replace(/^./,c=>c.toUpperCase());
 
