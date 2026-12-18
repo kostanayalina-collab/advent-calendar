@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Advent Calendar</title>
+<meta name="claude:search" content="Interactive Christmas advent calendar for online English lessons with two topics to switch between: conditionals (zero, first, second, third) and general grammar. A student picks a topic and a group, opens the numbered window for the day, solves the task and reveals a cosy picture: cocoa, a knitted hat, socks or a gnome. Scandinavian hygge style with a starry navy sky, snowy waves, a waving gnome and a gingerbread tree cookie. Also called an advent calendar with doors or a Christmas countdown.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Fredoka:wght@500;600&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#13254a;--night2:#1f3a6e;--board:#0d1a2e;--peri:#a8c0e8;--peri2:#bfd2f0;--blue:#2f4f7a;--deep:#2d4b78;
+ --cocoa:#6b5856;--terra:#f0a36e;--berry:#8c1219;--red:#c4262e;--cream:#f7f1e8;--ink:#f3f7ff;
+ --hand:'Gochi Hand',Fredoka,cursive;--round:Fredoka,Nunito,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--night)}
+body{margin:0;color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+ background:
+  radial-gradient(1.4px 1.4px at 20px 30px,#fffc 50%,transparent 52%) 0 0/90px 80px,
+  radial-gradient(1px 1px at 60px 50px,#fff9 50%,transparent 52%) 0 0/70px 60px,
+  radial-gradient(2px 2px at 40px 90px,#fff 50%,transparent 52%) 0 0/210px 170px,
+  radial-gradient(ellipse at 50% 0%,var(--night2),var(--night) 70%);}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--terra);outline-offset:3px}
+
+#sky{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#sky i{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.85;animation:fall linear infinite}
+#sky svg{position:absolute;fill:#cfe2ff;animation:sparkle 3s ease-in-out infinite}
+@keyframes fall{to{transform:translate(var(--dx),110vh)}}
+@keyframes sparkle{50%{transform:scale(.4) rotate(45deg);opacity:.4}}
+
+.snowtop{position:relative;z-index:1;display:block;width:100%;height:clamp(70px,11vw,130px)}
+main{position:relative;z-index:1;max-width:1060px;margin:auto;padding:0 16px 20px}
+
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:8px 24px;min-height:min(46vh,420px)}
+.date{display:inline-block;margin:0 0 10px;padding:4px 14px;border-radius:99px;background:#ffffff1a;color:var(--peri2);font-weight:800;font-size:15px}
+h1{margin:0;font:400 clamp(46px,7.6vw,80px)/.95 var(--hand);color:#fff;text-shadow:0 4px 0 #0b1730}
+h1 span{display:block;color:var(--peri)}
+.count{margin:16px 0 4px;font-size:19px;font-weight:700}
+.count b{display:inline-block;min-width:1.7em;padding:0 8px;border-radius:10px;background:var(--terra);color:#3b2118;font:400 26px/1.25 var(--hand);text-align:center}
+.topic{margin:0 0 20px;font-size:16px;color:var(--peri2)}
+.groups{display:flex;flex-wrap:wrap;gap:12px}
+.topics{display:inline-flex;flex-wrap:wrap;gap:4px;margin:8px 0 6px;padding:5px;border-radius:99px;background:var(--board);box-shadow:inset 0 0 0 2px #ffffff1a}
+.tp{border:0;border-radius:99px;padding:6px 22px;background:none;color:var(--peri2);font:400 26px/1.15 var(--hand);transition:background .15s}
+.tp:hover{background:#ffffff14}
+.tp[aria-pressed=true]{background:var(--terra);color:#3b2118}
+.group{flex:1 1 170px;max-width:230px;display:flex;flex-direction:column;align-items:center;padding:12px;border:0;border-radius:16px;
+ background:#ffffff14;color:var(--ink);box-shadow:inset 0 0 0 2px #ffffff2a;transition:transform .15s,background .15s}
+.group svg{width:26px;height:26px}
+.group b{font:400 26px/1.1 var(--hand)}
+.group span{font-size:14px;opacity:.8}
+.group:hover{transform:translateY(-3px)}
+.group[aria-pressed=true]{background:var(--peri);color:var(--blue);box-shadow:0 5px 0 #6f8fc4}
+
+.chars{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:0;width:min(100%,460px);justify-self:center}
+.cookie{width:38%;margin-right:-6%;transform:rotate(-8deg);animation:float 4s ease-in-out infinite;filter:drop-shadow(0 10px 12px #0006)}
+.gnome{position:relative;width:58%}
+.gnome svg{display:block;width:100%;height:auto;animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 14px 14px #0005)}
+.gnome .wave{transform-origin:134px 196px;animation:wave 1.3s ease-in-out infinite}
+.bubble{position:absolute;top:-6%;right:-10%;z-index:1;padding:6px 16px;border-radius:20px 20px 20px 6px;background:#fff;color:var(--blue);font:400 24px/1.3 var(--hand);box-shadow:0 8px 20px #0004;transform:rotate(5deg);white-space:nowrap}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@keyframes float{50%{transform:rotate(-4deg) translateY(-10px)}}
+@keyframes wave{50%{transform:rotate(-20deg)}}
+
+.board{margin-top:16px;padding:clamp(10px,1.8vw,18px);background:var(--board);border-radius:8px;box-shadow:0 24px 50px #0007}
+.board h2{margin:2px 0 12px;text-align:center;font:400 clamp(26px,3.4vw,34px) var(--hand);color:var(--peri)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.3vw,14px)}
+@media(min-width:760px){.grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
+.door{position:relative;aspect-ratio:1;border:0;border-radius:4px;padding:0;overflow:hidden;background:var(--bg);color:var(--fg);transition:transform .2s,box-shadow .2s}
+.door:hover{transform:translateY(-4px);box-shadow:0 8px 0 #0005}
+.door svg{position:absolute;inset:0;width:100%;height:100%}
+.door .pat{color:var(--pc)}
+.num{position:relative;font:400 clamp(40px,7.4vw,74px)/1 var(--hand)}
+.door .lock{position:absolute;inset:auto auto 7% 7%;width:16%;height:auto;max-width:20px;fill:var(--fg);opacity:.55}
+.door.open{animation:pop .5s}
+.door.open .art{inset:8%;width:84%;height:84%}
+.door.open .num{position:absolute;font-size:clamp(22px,3.4vw,32px)}
+.c0 .num{right:8%;bottom:4%}.c1 .num{left:8%;top:4%}.c2 .num{right:8%;top:4%}.c3 .num{left:8%;bottom:4%}
+.door.shake,#ans.shake{animation:shake .4s}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.07)}100%{transform:none}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+.tools{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;font-size:15px}
+.tools label{display:flex;align-items:center;gap:10px;cursor:pointer}
+.tools input{width:22px;height:22px;accent-color:var(--terra)}
+.ghost{border:0;background:none;color:var(--ink);opacity:.8;text-decoration:underline;padding:10px}
+.progress{font:400 24px var(--hand);color:var(--peri)}
+.ground{position:relative;z-index:1;display:block;width:100%;height:80px;margin-top:10px}
+
+dialog{width:min(530px,calc(100% - 24px));border:0;border-radius:18px;padding:0;overflow:hidden;background:var(--cream);color:#24324d;box-shadow:0 30px 70px #000a}
+dialog::backdrop{background:#081227d0}
+.stripe{height:14px;background:repeating-linear-gradient(-45deg,var(--red) 0 10px,#fff 10px 20px)}
+.in{padding:20px clamp(20px,4vw,32px) 24px}
+.tag{margin:0;font:400 22px var(--hand);color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.chip{padding:3px 12px;border-radius:99px;font-weight:800;font-size:14px;background:#e3ecfa;color:var(--blue)}
+.chip.t{background:#fbe0d0;color:#9a4a1e}
+.task{margin:12px 0 20px;font:500 24px/1.32 var(--round)}
+.task.ru{font:800 22px/1.32 Nunito,sans-serif}
+form{display:flex;gap:10px;flex-wrap:wrap}
+#ans{flex:1 1 200px;font:800 20px Nunito,sans-serif;padding:10px 14px;border-radius:12px;border:3px solid #cfdcf2;background:#fff;color:#24324d}
+.btn{border:0;border-radius:12px;padding:12px 22px;background:var(--berry);color:#fff;font:500 19px var(--round);box-shadow:0 4px 0 #5a0b10}
+.btn.alt{background:var(--blue);box-shadow:0 4px 0 #1b2f4d}
+.msg{min-height:1.6em;margin:14px 0 0;font-weight:800}
+.msg.ok{color:#2c6b4a}.msg.no{color:var(--red)}
+.win{display:none;text-align:center}
+.win .pic{width:120px;height:120px;margin:auto;border-radius:6px;background:var(--bg);animation:pop .5s}
+.win .pic svg{width:100%;height:100%}
+.win h3{margin:8px 0 2px;font:400 36px/1 var(--hand);color:var(--berry)}
+.win p{margin:4px 0}
+.rule{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 2px #cfdcf2;font-weight:800;font-size:15px}
+dialog.done .win{display:block}
+dialog.done form,dialog.done .msg{display:none}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px}
+.row .ghost{color:#56647d;opacity:1}
+
+#toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:5;padding:12px 20px;border-radius:14px;background:#fff;color:var(--blue);font-weight:800;box-shadow:0 10px 30px #0006;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center}
+#toast.on{opacity:1}
+.spark{position:fixed;z-index:10;width:16px;height:16px;pointer-events:none;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(200deg) scale(.3);opacity:0}}
+
+@media(max-width:700px){
+ .hero{grid-template-columns:1fr;text-align:center}
+ .chars{grid-row:1;width:270px}
+ .bubble{font-size:20px;right:-14%}
+ .groups{justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#sky{display:none}}
+</style>
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<svg class="snowtop" viewBox="0 0 1200 130" preserveAspectRatio="none" aria-hidden="true">
+ <path d="M0 0H1200V92Q1100 60 980 88T720 80T460 96T200 78T0 100Z" fill="#a9c6ec"/>
+ <path d="M0 0H1200V70Q1080 40 950 66T690 56T430 74T180 52T0 74Z" fill="#c9def5"/>
+ <path d="M0 0H1200V44Q1060 20 920 42T640 30T380 46T150 28T0 46Z" fill="#e6f1fb"/>
+</svg>
+<main>
+ <section class="hero">
+  <div>
+   <p class="date" id="date">&nbsp;</p>
+   <h1>Christmas Advent Calendar<span id="h1t">Conditionals</span></h1>
+   <p class="count" id="count">&nbsp;</p>
+   <div class="topics" role="group" aria-label="Topic"><button class="tp" data-t="conditionals" aria-pressed="true">Conditionals</button><button class="tp" data-t="grammar" aria-pressed="false">Grammar</button></div>
+   <p class="topic" id="topic">Zero, First, Second and Third Conditional</p>
+   <div class="groups" role="group" aria-label="Group">
+    <button class="group" id="g-little" data-g="little" aria-pressed="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg><b>Little Stars</b><span>words</span></button>
+    <button class="group" id="g-junior" data-g="junior" aria-pressed="false"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg><b>Junior Stars</b><span>sentences</span></button>
+   </div>
+  </div>
+  <div class="chars">
+   <svg class="cookie" viewBox="0 0 140 190" aria-hidden="true">
+    <path d="M70 18L104 58H90L116 98H100L126 140H14L40 98H24L50 58H36Z" fill="#d39a5c" stroke="#d39a5c" stroke-width="22" stroke-linejoin="round"/>
+    <rect x="54" y="136" width="32" height="38" rx="10" fill="#d39a5c"/>
+    <rect x="60" y="140" width="20" height="26" rx="6" fill="#6b4128"/>
+    <path d="M70 18L104 58H90L116 98H100L126 140H14L40 98H24L50 58H36Z" fill="#5f9e63" stroke="#5f9e63" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M56 56l18 6M40 96l40 10M30 134l70-16" stroke="#4a8650" stroke-width="3" stroke-linecap="round"/>
+    <path d="M48 72Q74 84 96 62M34 112Q74 128 110 100" stroke="#f2c94c" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <g fill="#d6303a"><circle cx="60" cy="84" r="6.5"/><circle cx="98" cy="110" r="6.5"/><circle cx="46" cy="126" r="6.5"/><circle cx="84" cy="62" r="5.5"/></g>
+    <g fill="#fff9"><circle cx="58" cy="82" r="2"/><circle cx="96" cy="108" r="2"/><circle cx="44" cy="124" r="2"/></g>
+    <path d="M70 0l5.6 11.4 12.6 1.8-9.1 8.9 2.1 12.5L70 28.7l-11.2 5.9 2.1-12.5-9.1-8.9 12.6-1.8z" fill="#f2c94c" stroke="#d9a429" stroke-width="2" stroke-linejoin="round"/>
+   </svg>
+   <div class="gnome">
+    <div class="bubble">Hello, stars!</div>
+    <svg viewBox="0 0 200 250" aria-label="A gnome waving">
+     <defs><clipPath id="hat"><path d="M44 134Q48 62 98 34Q138 12 176 28Q188 36 182 50Q158 44 148 66Q156 100 156 134Q100 120 44 134Z"/></clipPath></defs>
+     <ellipse cx="100" cy="244" rx="62" ry="6" fill="#0005"/>
+     <ellipse cx="76" cy="236" rx="18" ry="8" fill="#1b2f52"/><ellipse cx="124" cy="236" rx="18" ry="8" fill="#1b2f52"/>
+     <path d="M52 234Q58 170 100 160Q142 170 148 234Z" fill="#b8232b"/>
+     <path d="M66 198Q48 192 38 176" stroke="#2f4f7a" stroke-width="13" stroke-linecap="round" fill="none"/>
+     <circle cx="36" cy="172" r="10" fill="#fff"/>
+     <g class="wave"><path d="M134 198Q152 190 162 172" stroke="#2f4f7a" stroke-width="13" stroke-linecap="round" fill="none"/><circle cx="164" cy="167" r="10" fill="#fff"/></g>
+     <ellipse cx="100" cy="132" rx="48" ry="16" fill="#ffd9bd"/>
+     <ellipse cx="70" cy="136" rx="10" ry="6" fill="#f4a0a0"/><ellipse cx="130" cy="136" rx="10" ry="6" fill="#f4a0a0"/>
+     <path d="M48 130Q44 214 100 224Q156 214 152 130Q126 150 100 140Q74 150 48 130Z" fill="#fff"/>
+     <path d="M70 156q7 22 0 42M88 160q7 26 0 50M112 160q-7 26 0 50M130 156q-7 22 0 42" stroke="#dbe6f5" stroke-width="3" fill="none" stroke-linecap="round"/>
+     <path d="M100 146q-14 14-32 6M100 146q14 14 32 6" stroke="#dbe6f5" stroke-width="3" fill="none" stroke-linecap="round"/>
+     <g clip-path="url(#hat)"><rect width="200" height="140" fill="#c4262e"/><g stroke="#fff" stroke-width="9"><path d="M0 150L200 70M0 116L200 36M0 82L200 2M0 48L200-32"/></g></g>
+     <circle cx="182" cy="46" r="12" fill="#fff"/>
+     <circle cx="100" cy="138" r="15" fill="#f2a59b"/><circle cx="95" cy="133" r="4" fill="#fff9"/>
+    </svg>
+   </div>
+  </div>
+ </section>
+
+ <section class="board">
+  <h2>Open today's window!</h2>
+  <div class="grid" id="grid"></div>
+ </section>
+
+ <div class="tools">
+  <span class="progress" id="progress"></span>
+  <label><input type="checkbox" id="teacher"> Teacher mode: all windows open</label>
+  <button class="ghost" id="reset">Start again</button>
+ </div>
+</main>
+<svg class="ground" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true">
+ <path d="M0 44Q120 10 260 36T560 32T860 26T1200 36V80H0Z" fill="#c9def5"/>
+ <path d="M0 58Q200 30 420 52T820 50T1200 54V80H0Z" fill="#eef5fd"/>
+</svg>
+
+<dialog id="dlg">
+ <div class="stripe"></div>
+ <div class="in">
+  <p class="tag" id="dTag"></p>
+  <div class="chips"><span class="chip t" id="dType"></span><span class="chip" id="dHint"></span></div>
+  <p class="task" id="dTask"></p>
+  <form id="form" autocomplete="off">
+   <input id="ans" placeholder="Your answer" aria-label="Your answer" autocapitalize="off" spellcheck="false">
+   <button class="btn" type="submit">Check</button>
+  </form>
+  <p class="msg" id="msg" aria-live="polite"></p>
+  <div class="win"><div class="pic" id="winPic"></div><h3>Well done!</h3><p id="winText"></p><span class="rule" id="winRule"></span></div>
+  <div class="row">
+   <button class="ghost" id="show" type="button">Show answer</button>
+   <button class="btn alt" id="close" type="button">Close</button>
+  </div>
+ </div>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const TOPICS={
+ conditionals:(()=>{
+/*DATA*/
+const KEY='advent-english-2026';
+const TYPES=[
+ {name:'Zero Conditional',rule:'If + Present Simple, Present Simple'},
+ {name:'First Conditional',rule:'If + Present Simple, will + verb'},
+ {name:'Second Conditional',rule:'If + Past Simple, would + verb'},
+ {name:'Third Conditional',rule:'If + had + V3, would have + V3'}
+];
+const WHICH='Which conditional is it? Write 0, 1, 2 or 3';
+const GAP='Put the verb in the right form';
+// [задание, подсказка, правильные ответы] — по 6 на каждый тип
+const BANK={
+ little:[
+  [ // zero
+   ['If you heat ice, it ___ (melt).',GAP,['melts']],
+   ['If it snows, the ground ___ (turn) white.',GAP,['turns']],
+   ['Water ___ (freeze) if the temperature is below 0°C.',GAP,['freezes']],
+   ['If you ___ (mix) red and white, you get pink.',GAP,['mix']],
+   ['If Santa eats too many cookies, he ___ (get) sleepy.',GAP,['gets']],
+   ['Plants die if they ___ (not get) water.',GAP,['do not get']]
+  ],[ // first
+   ['If it snows tomorrow, we ___ (make) a snowman.',GAP,['will make']],
+   ['If you are good, Santa ___ (bring) you a present.',GAP,['will bring']],
+   ['If we ___ (finish) early, we will decorate the tree.',GAP,['finish']],
+   ['I will call you if I ___ (see) Santa.',GAP,['see']],
+   ["If you don't wear a hat, you ___ (be) cold.",GAP,['will be']],
+   ['If it ___ (not snow), we will watch a film.',GAP,['does not snow']]
+  ],[ // second
+   ['If I ___ (be) Santa, I would visit every child.',GAP,['were','was']],
+   ['If I had a reindeer, I ___ (fly) to the North Pole.',GAP,['would fly']],
+   ['If we ___ (live) in Lapland, we would see snow every day.',GAP,['lived']],
+   ['She would build a snow castle if she ___ (have) more time.',GAP,['had']],
+   ['If I ___ (can) fly, I would help Santa.',GAP,['could']],
+   ['What ___ you do if you met Santa?','Fill the gap',['would']]
+  ],[ // third
+   ['If I had studied, I ___ (pass) the test.',GAP,['would have passed']],
+   ["If we ___ (leave) earlier, we wouldn't have missed the train.",GAP,['had left']],
+   ['If it had snowed, we ___ (build) a snowman.',GAP,['would have built']],
+   ['She ___ (not be) late if she had woken up on time.',GAP,['would not have been']],
+   ['If Santa ___ (not lose) the map, he would have come on time.',GAP,['had not lost']],
+   ['If you had told me, I ___ (buy) you a present.',GAP,['would have bought']]
+  ]
+ ],
+ junior:[
+  [ // zero
+   ['If you heat water to 100°C, …','Finish the sentence',['it boils','water boils']],
+   ['Если идёт снег, становится холодно.','Translate into English',['if it snows it gets cold','if it snows it becomes cold','it gets cold if it snows','it becomes cold if it snows','if it snows it is cold']],
+   ['If you freeze water, it becomes ice.',WHICH,['0','zero','zero conditional']],
+   ['If you will mix blue and yellow, you get green.','Correct the mistake',['if you mix blue and yellow you get green']],
+   ['you / press this button → the lights / turn on','Make one sentence',['if you press this button the lights turn on','the lights turn on if you press this button']],
+   ['Если я не сплю, я устаю.','Translate into English',['if i do not sleep i get tired','i get tired if i do not sleep','if i do not sleep i am tired','if i do not sleep i become tired']]
+  ],[ // first
+   ['If it (snow) tomorrow, we (go) sledging.','Open the brackets',['if it snows tomorrow we will go sledging','if it snows tomorrow we will go sledding']],
+   ['If I see Santa, I will ask for a puppy.',WHICH,['1','first','first conditional']],
+   ['If it will rain, we will stay at home.','Correct the mistake',['if it rains we will stay at home','if it rains we will stay home']],
+   ['we / not hurry → we / miss the bus','Make one sentence',['if we do not hurry we will miss the bus','we will miss the bus if we do not hurry']],
+   ['Я позвоню тебе, если увижу снег.','Translate into English',['i will call you if i see snow','if i see snow i will call you','i will phone you if i see snow','i will ring you if i see snow']],
+   ['Если ты будешь хорошо себя вести, Санта принесёт тебе подарок.','Translate into English',['if you are good santa will bring you a present','if you are good santa will bring you a gift','if you behave well santa will bring you a present','if you behave well santa will bring you a gift','if you are good santa will give you a present','if you behave santa will bring you a present']]
+  ],[ // second
+   ['If I (have) a million dollars, I (buy) a castle.','Open the brackets',['if i had a million dollars i would buy a castle']],
+   ['If I were a snowman, I would never melt.',WHICH,['2','second','second conditional']],
+   ['If I would be rich, I would travel.','Correct the mistake',['if i were rich i would travel','if i was rich i would travel']],
+   ['I / know his address → I / send him a card','Make one sentence',['if i knew his address i would send him a card','i would send him a card if i knew his address']],
+   ['Что бы ты сделал, если бы встретил Санту?','Translate into English',['what would you do if you met santa','what would you do if you saw santa','if you met santa what would you do']],
+   ['Если бы я был Сантой, я бы подарил всем щенков.','Translate into English',['if i were santa i would give everyone puppies','if i was santa i would give everyone puppies','if i were santa i would give everybody puppies','if i was santa i would give everybody puppies','if i were santa i would give puppies to everyone','if i was santa i would give puppies to everyone','if i were santa i would give all puppies']]
+  ],[ // third
+   ['If she (study), she (pass) the exam.','Open the brackets',['if she had studied she would have passed the exam']],
+   ['If we had left earlier, we would have caught the train.',WHICH,['3','third','third conditional']],
+   ['If I would have known, I would have helped you.','Correct the mistake',['if i had known i would have helped you']],
+   ['Santa / not lose the map → he / arrive on time','Make one sentence',['if santa had not lost the map he would have arrived on time','santa would have arrived on time if he had not lost the map','if santa had not lost the map he would have come on time']],
+   ['Если бы ты сказал мне, я бы пришёл.','Translate into English',['if you had told me i would have come','i would have come if you had told me']],
+   ['If Santa (not come) last year, we (be) very sad.','Open the brackets',['if santa had not come last year we would have been very sad']]
+  ]
+ ]
+};
+// день 1 — zero, 2 — first, 3 — second, 4 — third, и так по кругу
+const LIST={};for(const g in BANK)LIST[g]=Array.from({length:24},(_,i)=>{const [q,hint,ans]=BANK[g][i%4][Math.floor(i/4)];return{q,hint,ans,t:i%4,which:hint===WHICH}});
+/*END DATA*/
+return{KEY,TYPES,LIST,name:'Conditionals',sub:'Zero, First, Second and Third Conditional'}})(),
+ grammar:(()=>{
+/*DATA*/
+const KEY='advent-grammar-2026';
+const TYPES=[
+ {name:'Present Simple',rule:'he / she / it + verb-s; questions with do / does'},
+ {name:'Present Continuous',rule:'am / is / are + verb-ing (right now)'},
+ {name:'Past Simple',rule:'verb-ed or the 2nd form; did + verb in questions and negatives'},
+ {name:'Future Simple',rule:'will + verb'},
+ {name:'Present Perfect',rule:'have / has + V3'},
+ {name:'To be · there is / are',rule:'is — one thing, are — many things'},
+ {name:'Articles a / an',rule:'a + consonant sound, an + vowel sound'},
+ {name:'Comparatives & superlatives',rule:'short: -er / the -est; long: more / the most'},
+ {name:'Plurals',rule:'most nouns + s; irregular: child → children, mouse → mice'},
+ {name:'Prepositions of time',rule:'in December, on 25th December, at Christmas'},
+ {name:'Modal verbs',rule:'can / must / should + verb'},
+ {name:'Questions',rule:'Do / Does / Did + subject + verb?'}
+];
+const GAP='Put the verb in the right form';
+// [тема, задание, подсказка, правильные ответы] — по одному на каждый день
+const RAW={
+ little:[
+  [0,'She ___ (like) snow.',GAP,['likes']],
+  [1,'Look! It ___ (snow).',GAP,['is snowing']],
+  [2,'I ___ (buy) a new scarf yesterday.',GAP,['bought']],
+  [5,'There ___ many presents under the tree.','Fill the gap: is or are?',['are']],
+  [6,'I have ___ orange.','Fill the gap: a or an?',['an']],
+  [7,'December is ___ (cold) than October.','Make the comparative',['colder']],
+  [8,'one child — two ___','Write the plural',['children']],
+  [9,'My birthday is ___ December.','Fill the gap: in, on or at?',['in']],
+  [3,'Tomorrow we ___ (decorate) the tree.',GAP,['will decorate']],
+  [10,"You ___ wear a hat. It's very cold!",'Fill the gap: must or mustn\'t?',['must']],
+  [11,'___ you like Christmas?','Fill the gap',['do']],
+  [4,'I have ___ (write) a letter to Santa.',GAP,['written']],
+  [0,'He ___ (not like) cold weather.',GAP,['does not like']],
+  [2,'Santa ___ (come) last night.',GAP,['came']],
+  [7,'This is the ___ (good) present ever!','Make the superlative',['best']],
+  [8,'one mouse — two ___','Write the plural',['mice']],
+  [9,'We open presents ___ 25th December.','Fill the gap: in, on or at?',['on']],
+  [1,'The children ___ (sing) carols now.',GAP,['are singing']],
+  [6,'Santa has ___ reindeer called Rudolph.','Fill the gap: a or an?',['a']],
+  [5,'There ___ a star on top of the tree.','Fill the gap: is or are?',['is']],
+  [3,'I think it ___ (snow) tomorrow.',GAP,['will snow']],
+  [4,'She has ___ (eat) all the cookies!',GAP,['eaten']],
+  [10,'Penguins ___ fly.','Fill the gap: can or can\'t?',['cannot']],
+  [11,'___ does Santa live? — At the North Pole.','Fill the gap with a question word',['where']]
+ ],
+ junior:[
+  [0,'My brother (go) skiing every winter.','Open the brackets',['my brother goes skiing every winter']],
+  [1,'Мы сейчас украшаем ёлку.','Translate into English',['we are decorating the tree now','we are decorating the christmas tree now','now we are decorating the tree','now we are decorating the christmas tree','we are decorating the tree','we are decorating the christmas tree']],
+  [2,'We went to the cinema yesterday.','Make it negative',['we did not go to the cinema yesterday']],
+  [11,'She likes gingerbread.','Make a question',['does she like gingerbread']],
+  [3,'Я позвоню тебе завтра.','Translate into English',['i will call you tomorrow','i will phone you tomorrow','i will ring you tomorrow','tomorrow i will call you']],
+  [4,'I (never / see) a real reindeer.','Open the brackets',['i have never seen a real reindeer']],
+  [7,'Это самый холодный день в году.','Translate into English',['this is the coldest day of the year','it is the coldest day of the year','this is the coldest day in the year','it is the coldest day in the year','today is the coldest day of the year']],
+  [5,'There is three presents on the table.','Correct the mistake',['there are three presents on the table']],
+  [8,'Santa has eight reindeers.','Correct the mistake',['santa has eight reindeer']],
+  [9,'We celebrate Christmas in 25th December.','Correct the mistake',['we celebrate christmas on 25th december','we celebrate christmas on december 25th','we celebrate christmas on the 25th of december','we celebrate christmas on 25 december']],
+  [10,'Тебе следует надеть тёплую куртку.','Translate into English',['you should wear a warm jacket','you should put on a warm jacket','you should wear a warm coat','you should put on a warm coat']],
+  [6,'I want a umbrella and an new hat.','Correct the mistakes',['i want an umbrella and a new hat']],
+  [0,'Santa lives at the North Pole. (Where…?)','Make a question',['where does santa live']],
+  [1,'Look! The children is building a snowman.','Correct the mistake',['look the children are building a snowman']],
+  [2,'Last Christmas we (make) cookies and (watch) films.','Open the brackets',['last christmas we made cookies and watched films']],
+  [3,"I will be at home on New Year's Eve.",'Make it negative',["i will not be at home on new year's eve"]],
+  [4,'Ты когда-нибудь видел снеговика?','Translate into English',['have you ever seen a snowman']],
+  [7,'Мой подарок больше, чем твой.','Translate into English',['my present is bigger than yours','my gift is bigger than yours','my present is bigger than your present','my gift is bigger than your gift']],
+  [8,'The child has a box.','Make everything plural',['the children have boxes']],
+  [9,'Увидимся на Рождество!','Translate into English',['see you at christmas']],
+  [5,'There are cookies on the plate.','Make a question',['are there cookies on the plate','are there any cookies on the plate']],
+  [10,'Я умею кататься на коньках.','Translate into English',['i can skate','i can ice skate']],
+  [11,'He wrote a letter to Santa.','Make a question',['did he write a letter to santa']],
+  [3,'С Рождеством и Новым годом!','Translate into English',['merry christmas and happy new year','merry christmas and a happy new year','happy christmas and happy new year','happy christmas and a happy new year']]
+ ]
+};
+const LIST={};for(const g in RAW)LIST[g]=RAW[g].map(([t,q,hint,ans])=>({q,hint,ans,t}));
+/*END DATA*/
+return{KEY,TYPES,LIST,name:'Grammar',sub:'Tenses, to be, articles, comparatives, plurals, prepositions, modals and questions'}})()
+};
+let KEY,TYPES,LIST,topic='conditionals';
+const task=(g,d)=>LIST[g][d-1];
+const NAMES={little:'Little Stars',junior:'Junior Stars'};
+const ORDER=[19,14,3,7,6,1,24,15,13,17,12,2,21,8,5,22,4,23,20,10,11,16,9,18];
+
+// оформление клеточек как в скандинавском адвент-календаре
+const C={P:['var(--peri)','#2f4f7a','#fff'],L:['var(--peri2)','#2f4f7a','#8eaad8'],K:['var(--cocoa)','#fff','#ffffff55'],T:['var(--terra)','#fff','#d9844f'],B:['var(--berry)','#fff','#ffffff66'],N:['var(--deep)','#fff','#ffffff55']};
+const TILE='PPKPPPTPPBPLPPNPKPPBPTPP'.split('');
+const PATS=['snow','stars','trees','dots'];
+const POS=[[14,14],[86,14],[12,86],[88,86],[50,8],[50,92],[8,50],[92,50],[28,24],[72,78]];
+const flake=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-6V6M-5.2-3L5.2 3M-5.2 3L5.2-3M-2-5L0-3 2-5M-2 5L0 3 2 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/>`;
+const star=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-5l1.5 3.1 3.4.5-2.5 2.4.6 3.4L0 2.8l-3 1.6.6-3.4-2.5-2.4 3.4-.5z" fill="currentColor"/>`;
+const tree=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-7V7M0-5L-4-1M0-5L4-1M0-1L-5 3M0-1L5 3M0 3L-6 7M0 3L6 7" stroke="currentColor" stroke-width="1" stroke-linecap="round" fill="none"/>`;
+const PAT={
+ snow:()=>POS.map(([x,y],i)=>flake(x,y,i%3?0.9:1.4)).join(''),
+ stars:()=>POS.map(([x,y],i)=>star(x,y,i%2?0.7:1.2)).join(''),
+ trees:()=>Array.from({length:16},(_,i)=>tree(12+(i%4)*25,14+Math.floor(i/4)*24,1.4)).join(''),
+ dots:()=>POS.concat([[30,70],[70,30]]).map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?1.6:2.6}" fill="currentColor"/>`).join(''),
+ knit:()=>Array.from({length:30},(_,i)=>`<path d="M${(i%6)*18-4} ${Math.floor(i/6)*20+4}q5 12 9 12t9-12" stroke="currentColor" stroke-width="2" fill="none"/>`).join('')
+};
+// картинки, которые открываются в решённом окошке
+const ART=[
+ '<rect x="28" y="40" width="38" height="42" rx="6" fill="#f0a36e"/><path d="M66 50q16 0 16 13t-16 13" stroke="#f0a36e" stroke-width="6" fill="none"/><ellipse cx="47" cy="38" rx="21" ry="8" fill="#fff"/><circle cx="39" cy="32" r="7" fill="#fff"/><circle cx="53" cy="31" r="8" fill="#fff"/><g fill="#fff"><circle cx="38" cy="56" r="2"/><circle cx="54" cy="64" r="2"/><circle cx="44" cy="73" r="2"/><circle cx="58" cy="50" r="2"/></g>',
+ '<path d="M22 66Q22 30 50 28Q78 30 78 66Z" fill="#f0a36e"/><path d="M32 40v22M41 34v28M50 32v30M59 34v28M68 40v22" stroke="#d9844f" stroke-width="2.5"/><rect x="18" y="62" width="64" height="18" rx="7" fill="#c8693a"/><circle cx="50" cy="24" r="10" fill="#f0a36e"/>',
+ '<line x1="50" y1="54" x2="40" y2="94" stroke="#fff" stroke-width="6"/><line x1="50" y1="54" x2="40" y2="94" stroke="#c4262e" stroke-width="6" stroke-dasharray="5 5"/><circle cx="52" cy="36" r="23" fill="#c4262e"/><path d="M52 36m-3 0a3 3 0 1 1 6 0a8 8 0 1 1-16 0a13 13 0 1 1 26 0a18 18 0 1 1-36 0" stroke="#fff" stroke-width="3.5" fill="none"/><path d="M46 58q-12-4-14 4q8 4 14-4q12-4 14 4q-8 4-14-4" fill="#2f4f7a"/>',
+ '<g transform="translate(32 14)"><path d="M0 0h20v28q0 10-9 14l-13 7q-10 4-12-6q-1-6 7-10l7-4z" fill="#2f4f7a"/><rect x="-1" y="-2" width="22" height="9" fill="#fff"/><path d="M-12 44q2 6 9 3" stroke="#f0a36e" stroke-width="6" fill="none"/></g><g transform="translate(58 40)"><path d="M0 0h20v28q0 10-9 14l-13 7q-10 4-12-6q-1-6 7-10l7-4z" fill="#f0a36e"/><rect x="-1" y="-2" width="22" height="9" fill="#fff"/><path d="M4 14l4 4 4-4 4 4" stroke="#2f4f7a" stroke-width="2" fill="none"/></g>',
+ '<defs><clipPath id="gh"><path d="M24 62Q30 24 62 10Q52 30 76 62Z"/></clipPath></defs><g clip-path="url(#gh)"><rect width="100" height="70" fill="#c4262e"/><path d="M0 70L100 40M0 54L100 24M0 38L100 8" stroke="#fff" stroke-width="5"/></g><circle cx="62" cy="10" r="6" fill="#fff"/><path d="M24 60Q22 94 50 96Q78 94 76 60Q50 68 24 60Z" fill="#fff"/><circle cx="50" cy="64" r="8" fill="#f2a59b"/><path d="M26 76l-12-8M74 76l12-8" stroke="#2f4f7a" stroke-width="6" stroke-linecap="round"/>',
+ '<rect x="22" y="44" width="56" height="42" fill="#c4262e"/><rect x="18" y="36" width="64" height="12" fill="#8c1219"/><rect x="46" y="36" width="8" height="50" fill="#2f4f7a"/><path d="M50 36q-18-18-22-4q4 7 22 4q18-18 22-4q-4 7-22 4" fill="none" stroke="#2f4f7a" stroke-width="4"/><path d="M28 56q6 6 0 12t0 12M66 56q6 6 0 12t0 12" stroke="#fff" stroke-width="2" fill="none"/>',
+ '<path d="M50 50Q30 18 12 32Q22 34 20 40Q34 42 50 50Z" fill="#2f4f7a"/><path d="M50 50Q72 16 90 30Q80 32 82 38Q68 42 50 50Z" fill="#4d6fa3"/><path d="M50 50Q46 82 24 86Q28 76 22 72Q38 64 50 50Z" fill="#4d6fa3"/><circle cx="45" cy="52" r="7" fill="#c4262e"/><circle cx="58" cy="50" r="7" fill="#c4262e"/><circle cx="52" cy="62" r="7" fill="#c4262e"/><g fill="#fff9"><circle cx="43" cy="50" r="2"/><circle cx="56" cy="48" r="2"/><circle cx="50" cy="60" r="2"/></g>',
+ '<path d="M50 12l10 22 24 3-18 16 5 24-21-12-21 12 5-24-18-16 24-3z" fill="#f0a36e" stroke="#d9844f" stroke-width="3" stroke-linejoin="round"/><path d="M40 44h20M42 56q8 6 16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="43" cy="38" r="2.5" fill="#fff"/><circle cx="57" cy="38" r="2.5" fill="#fff"/>',
+ '<path d="M32 80V42q0-18 16-18t16 18v8q8-10 14-2q4 6-8 18v14z" fill="#2f4f7a"/><rect x="28" y="72" width="40" height="14" rx="3" fill="#fff"/><g stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M48 40v16M41 44l14 8M41 52l14-8"/></g>',
+ '<path d="M58 90V38q0-18-14-18T30 34" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M58 90V38q0-18-14-18T30 34" stroke="#c4262e" stroke-width="12" fill="none" stroke-dasharray="7 7"/>',
+ '<path d="M18 88Q48 62 84 18M50 56Q38 40 30 26M66 40Q78 42 88 38" stroke="#2f4f7a" stroke-width="3" fill="none"/><path d="M36 72q-12-4-14-14q12 2 14 14zM58 50q4-12 14-14q-2 12-14 14zM46 62q-2-12 6-20q2 12-6 20z" fill="#4d6fa3"/><g fill="#c4262e"><circle cx="30" cy="24" r="6"/><circle cx="88" cy="38" r="6"/><circle cx="84" cy="18" r="6"/><circle cx="40" cy="38" r="5"/><circle cx="74" cy="30" r="4"/></g>',
+ '<path d="M50 12l22 30H62l16 22H66l14 20H20l14-20H22l16-22H28z" fill="#2f4f7a"/><rect x="46" y="84" width="8" height="8" fill="#6b5856"/><g fill="#c4262e"><circle cx="44" cy="46" r="3"/><circle cx="60" cy="70" r="3"/></g><g fill="#f0a36e"><circle cx="56" cy="56" r="3"/><circle cx="38" cy="74" r="3"/></g><path d="M50 4l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4-3.9-3.8 5.4-.8z" fill="#f0a36e"/>'
+];
+const LOCK='<svg class="lock" viewBox="0 0 24 24"><path d="M7 10V8a5 5 0 0 1 10 0v2h1v11H6V10zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>';
+const tileOf=d=>{const i=ORDER.indexOf(d);return{c:C[TILE[i]],pat:TILE[i]==='T'?'knit':PATS[i%PATS.length],art:ART[(d-1)%ART.length],corner:d%4}};
+
+const $=id=>document.getElementById(id);
+const store={get(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let st;
+let group='little', cur=0;
+
+const now=new Date(), M=now.getMonth(), D=now.getDate();
+const canOpen=d=>st.teacher||M===0||(M===11&&d<=D);
+const ord=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
+
+// сравнение ответов: регистр, знаки препинания и сокращения не важны
+const canon=(s,d)=>s.toLowerCase().replace(/[’‘`]/g,"'")
+ .replace(/\bwon't\b/g,'will not').replace(/\bcan't\b/g,'cannot').replace(/\bcan not\b/g,'cannot').replace(/n't\b/g,' not')
+ .replace(/'ll\b/g,' will').replace(/'re\b/g,' are').replace(/'m\b/g,' am').replace(/'ve\b/g,' have')
+ .replace(/\b(it|he|she|that|what|there)'s\b/g,'$1 is').replace(/'d\b/g,' '+d)
+ .replace(/[.,!?;:"→…—-]/g,' ').replace(/\s+/g,' ').trim();
+const isRight=(input,list)=>{const a=canon(input,'would'),b=canon(input,'had');return list.some(x=>{const c=canon(x,'would');return c===a||c===b})};
+const pretty=s=>s.replace(/\bi\b/g,'I').replace(/\b(santa|christmas|december|new year)\b/g,w=>w.replace(/\b./g,c=>c.toUpperCase())).replace(/^./,c=>c.toUpperCase());
+
+$('date').textContent=now.toLocaleDateString('en-GB',{weekday:'long'})+' '+ord(D)+' '+now.toLocaleDateString('en-GB',{month:'long'});
+if(M===11&&D<25){const n=25-D;$('count').innerHTML=`Only <b>${n}</b> ${n===1?'sleep':'sleeps'} until Christmas!`}
+else if(M===11||M===0){$('count').textContent='Merry Christmas! All the windows are ready to open.'}
+else{$('count').textContent='The calendar opens on 1st December.'}
+
+function render(){
+ const done=st[group];
+ $('grid').innerHTML=ORDER.map(d=>{
+  const t=tileOf(d), open=done.includes(d), [bg,fg,pc]=t.c;
+  const body=open
+   ?`<svg class="art" viewBox="0 0 100 100">${t.art}</svg><span class="num">${d}</span>`
+   :`<svg class="pat" viewBox="0 0 100 100">${PAT[t.pat]()}</svg><span class="num">${d}</span>${canOpen(d)?'':LOCK}`;
+  return `<button class="door${open?' open c'+t.corner:''}" data-d="${d}" style="--bg:${bg};--fg:${fg};--pc:${pc}" aria-label="Day ${d}${open?', solved':canOpen(d)?'':', locked'}">${body}</button>`;
+ }).join('');
+ $('progress').textContent=`Solved: ${done.length} of 24`;
+ document.querySelectorAll('.group').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===group));
+ $('teacher').checked=st.teacher;
+}
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+
+function openDoor(btn){
+ const d=+btn.dataset.d;
+ if(!canOpen(d)){
+  btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');
+  toast(`Not yet! This window opens on ${ord(d)} December`);return;
+ }
+ cur=d;
+ const t=task(group,d);
+ $('dTag').textContent=`${ord(d)} December · ${NAMES[group]}`;
+ $('dType').textContent=t.which?'Guess the type':TYPES[t.t].name;
+ $('dHint').textContent=t.hint;
+ $('dTask').textContent=t.q;
+ $('dTask').className='task'+(/[а-яё]/i.test(t.q)?' ru':'');
+ $('ans').value='';$('msg').textContent='';$('msg').className='msg';
+ const solved=st[group].includes(d);
+ $('dlg').classList.toggle('done',solved);
+ if(solved)showWin(d,false);
+ $('dlg').showModal();
+ if(!solved)$('ans').focus();
+}
+
+function showWin(d,fresh){
+ const t=task(group,d), tile=tileOf(d);
+ $('winPic').style.setProperty('--bg',tile.c[0]);
+ $('winPic').innerHTML=`<svg viewBox="0 0 100 100">${tile.art}</svg>`;
+ $('winText').textContent=`Answer: ${pretty(t.ans[0])}`+(d===24?". You've opened every window. Merry Christmas!":'');
+ $('winRule').textContent=`${TYPES[t.t].name}: ${TYPES[t.t].rule}`;
+ $('dlg').classList.add('done');
+ if(fresh)burst();
+}
+
+function burst(){
+ const r=$('dlg').getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+ const cols=['#f0a36e','#c4262e','#a8c0e8','#2f4f7a','#fff'];
+ for(let i=0;i<40;i++){
+  const s=document.createElement('div');s.className='spark';
+  const a=Math.random()*Math.PI*2, dist=140+Math.random()*220;
+  s.style.cssText=`left:${cx}px;top:${cy}px;--x:${Math.cos(a)*dist}px;--y:${Math.sin(a)*dist}px;background:${cols[i%5]};clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)`;
+  $('dlg').appendChild(s);setTimeout(()=>s.remove(),1000);
+ }
+}
+
+$('form').addEventListener('submit',e=>{
+ e.preventDefault();
+ const v=$('ans').value;
+ if(!v.trim())return;
+ if(isRight(v,task(group,cur).ans)){
+  if(!st[group].includes(cur))st[group].push(cur);
+  store.set(KEY,st);render();showWin(cur,true);
+ }else{
+  $('msg').textContent='Almost! Try again';$('msg').className='msg no';
+  $('ans').classList.remove('shake');void $('ans').offsetWidth;$('ans').classList.add('shake');$('ans').select();
+ }
+});
+$('ans').addEventListener('animationend',()=>$('ans').classList.remove('shake'));
+$('show').addEventListener('click',()=>{$('msg').textContent=`Answer: ${pretty(task(group,cur).ans[0])}`;$('msg').className='msg ok';$('dlg').classList.remove('done')});
+$('close').addEventListener('click',()=>$('dlg').close());
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.door');if(b)openDoor(b)});
+document.querySelectorAll('.group').forEach(b=>b.addEventListener('click',()=>{group=b.dataset.g;render()}));
+$('teacher').addEventListener('change',e=>{st.teacher=e.target.checked;store.set(KEY,st);render()});
+$('reset').addEventListener('click',()=>{
+ if($('reset').dataset.sure){st[group]=[];store.set(KEY,st);render();delete $('reset').dataset.sure;$('reset').textContent='Start again';toast('All windows are closed again')}
+ else{$('reset').dataset.sure=1;$('reset').textContent='Sure? Close all windows for this group'}
+});
+
+// снег и искорки
+const SPARK='<path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/>';
+$('sky').innerHTML=
+ Array.from({length:50},()=>{const s=2+Math.random()*4;return `<i style="left:${Math.random()*100}%;width:${s}px;height:${s}px;--dx:${(Math.random()*80-40)|0}px;animation-duration:${8+Math.random()*10}s;animation-delay:-${Math.random()*18}s"></i>`}).join('')+
+ Array.from({length:10},()=>{const s=10+Math.random()*12;return `<svg viewBox="0 0 24 24" style="left:${Math.random()*96}%;top:${12+Math.random()*45}%;width:${s}px;height:${s}px;animation-delay:-${Math.random()*3}s">${SPARK}</svg>`}).join('');
+
+const hot=window.claude?.hot;
+hot?.snapshot(()=>({group,topic}));
+function setTopic(t){
+ if(!TOPICS[t])t='conditionals';
+ topic=t;({KEY,TYPES,LIST}=TOPICS[t]);
+ st=store.get(KEY,{little:[],junior:[],teacher:false});
+ $('h1t').textContent=TOPICS[t].name;$('topic').textContent=TOPICS[t].sub;
+ document.querySelectorAll('.tp').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+ document.title='Christmas Advent Calendar · '+TOPICS[t].name;
+ if(location.hash.slice(1)!==t)try{history.replaceState(null,'','#'+t)}catch{}
+ render();
+}
+document.querySelectorAll('.tp').forEach(b=>b.addEventListener('click',()=>setTopic(b.dataset.t)));
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TOPICS[t]&&t!==topic)setTopic(t)});
+const start=d=>{if(d?.group==='little'||d?.group==='junior')group=d.group;setTopic(d?.topic||location.hash.slice(1))};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
